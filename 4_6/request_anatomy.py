@@ -55,11 +55,11 @@ def display_anatomy(response, label):
     # TODO: print key response headers
     print(f"\nResponse Headers:")
     for key, value in response.headers.items():
-        print(f"  {key}: {value}")
+        print(f"  {key}: {value}") # prints the response header
     # TODO: print response body (pretty-printed)
     print(f"\nResponse Body:")
     body = (json.dumps(response.json(), indent=2))
-    print(body[:500])
+    print(body[:500]) #gives body of response with a 500 cap on characters
 
 # ============================================================
 # Make 3 requests and display their anatomy
@@ -69,14 +69,14 @@ print_separator("REQUEST 1: GET /users/1")
 # TODO: Make the request and call display_anatomy()
 response = requests.get(
     "https://jsonplaceholder.typicode.com/users/1")
-display_anatomy(response, "REQUEST 1: GET /users/1")
+display_anatomy(response, "REQUEST 1: GET /users/1")#call for a get
 
 print_separator("REQUEST 2: POST /posts")
 # TODO: POST with json body {"title": "...", "body": "...", "userId": 1}
 # TODO: call display_anatomy()
 response2 = requests.post(
     "https://jsonplaceholder.typicode.com/posts",
-    json={"title": "Vicky Title", "body": "Testing out this post", "userId": 1})
+    json={"title": "Vicky Title", "body": "Testing out this post", "userId": 1})#call for a post
 display_anatomy(response2,"REQUEST 2: POST /posts")
 print_separator("REQUEST 3: PATCH /posts/1")
 # TODO: PATCH with json body {"title": "Updated Title"}
@@ -84,4 +84,4 @@ print_separator("REQUEST 3: PATCH /posts/1")
 partial_fix = {"title": "Updated Title"}
 response3 = requests.patch(
     "https://jsonplaceholder.typicode.com/posts/1", json = partial_fix)
-display_anatomy(response3,"REQUEST 3: PATCH /posts/1")
+display_anatomy(response3,"REQUEST 3: PATCH /posts/1")#call for a patch
