@@ -2,51 +2,70 @@
 Exercise: Documentation Scavenger Hunt (Python portion)
 Module 4 — REST API Fundamentals
 Lesson 8 — Practice Exercise
-
-Complete starter.md first, then implement this script using what you found.
 """
 
 import requests
 
-# Using the GitHub API endpoint you found in the docs:
-# List Google's 3 most-starred public repos
-
-# TODO: Build the URL and params based on what you found in the docs
-# Endpoint: GET https://api.github.com/users/google/repos
-# Params: sort by stars, descending, limit to 3
-
-# TODO: Add the recommended Accept header from the docs
-
-# TODO: Make the request with timeout=10
-
-# TODO: Handle rate limiting (403 status) gracefully
-
-# TODO: For each repo, print:
-#   - Repository name
-#   - Description (or "(no description)" if None)
-#   - Star count (formatted with commas: f"{stars:,}")
-#   - Primary language
-
-# TODO: Print the rate limit info from response headers:
-#   X-RateLimit-Limit, X-RateLimit-Remaining
-
 print("Google's 3 Most-Starred Repos\n")
-# Your code here
-response = requests.get("https://api.github.com/users/google/repos", params = {"sort":"stars","direction":"desc","per_page":"3"}, headers = {"Accept": "application/vnd.github.v3+json"},timeout=10) #GET Request/URL built
 
-if response.status_code == 403:
-    print("Rate limit exceeded. Please try again later.")
-    print(f"Remaining: {response.headers.get('X-RateLimit-Remaining', 'N/A')}")
-    exit() #handling 403 error if needed
+all_repos = []
+page = 1
 
-repos = response.json() #saving response
-print(f"Showing {len(repos)} repos\n")
-for repo in repos:#iterating through the repos
-    print(f"  {repo['name']}")#print name
-    print(f"    Description: {repo.get('description', 'No Description')}#print description")
-    print(f"    Stars: {repo['stargazers_count']:,}")#print star count
-    print(f"    Language: {repo['language']}")#print language
+# Retrieve all repositories using pagination
+while True:
+    response = requests.get(
+        "https://api.github.com/users/google/repos",
+        params={"per_page": 100, "page": page},
+        headers={"Accept": "application/vnd.github+json"},
+        timeout=10
+    )
+
+    # Handle rate limiting
+    if response.status_code in (403, 429):
+        print("Access forbidden or rate limit exceeded.")
+        print(f"Remaining: {response.headers.get('X-RateLimit-Remaining', 'N/A')}")
+        exit()
+
+    # Handle other HTTP errors
+    response.raise_for_status()
+
+    repos = response.json()
+
+    # Stop when no repositories remain
+    if not repos:
+        break
+
+    all_repos.extend(repos)
+
+    # Stop if there is no next page
+    if "next" not in response.links:
+        break
+
+    page += 1
+
+# Sort repositories by star count
+all_repos.sort(
+    key=lambda repo: repo["stargazers_count"],
+    reverse=True
+)
+
+# Select the top three repositories
+top_repos = all_repos[:3]
+
+print(f"Total repositories retrieved: {len(all_repos)}")
+print(f"Showing {len(top_repos)} repos\n")
+
+# Display repository information
+for repo in top_repos:
+    description = repo.get("description") or "(no description)"
+
+    print(f"  {repo['name']}")
+    print(f"    Description: {description}")
+    print(f"    Stars: {repo['stargazers_count']:,}")
+    print(f"    Language: {repo['language']}")
     print()
+
+# Display rate limit information
 print("Rate Limit")
-print(f"Limit:     {response.headers.get('X-RateLimit-Limit', 'N/A')}")#print rate limit 
-print(f"Remaining: {response.headers.get('X-RateLimit-Remaining', 'N/A')}")#print remaining limit
+print(f"Limit: {response.headers.get('X-RateLimit-Limit', 'N/A')}")
+print(f"Remaining: {response.headers.get('X-RateLimit-Remaining', 'N/A')}")
